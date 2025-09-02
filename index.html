@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Tic Tac Tec</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: #0e0e1a;
+      --bg-secondary: #1e1e2f;
+      --accent: #2ea6ff;
+      --accent-hover: #1c8bd6;
+      --text-primary: #fff;
+      --text-secondary: #888;
+      --cell-size: 100px;
+      --cell-gap: 10px;
+      --border-radius: 10px;
+      --easy-color: #4caf50;
+      --medium-color: #ff9800;
+      --hard-color: #f44336;
+      --reset-color: #ff4757;
+    }
+
+    .light-theme {
+      --bg-primary: #f0f0f5;
+      --bg-secondary: #ffffff;
+      --accent: #2ea6ff;
+      --accent-hover: #1c8bd6;
+      --text-primary: #333;
+      --text-secondary: #666;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+    }
+
+    header {
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, var(--accent), #ff2e80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .score-board {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      background: var(--bg-secondary);
+      padding: 15px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .score {
+      text-align: center;
+      flex: 1;
+    }
+
+    .score-value {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .reset-score-btn {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--reset-color);
+      color: white;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      font-size: 0.8rem;
+    }
+
+    .reset-score-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--cell-gap);
+      margin: 20px auto;
+      max-width: calc(var(--cell-size) * 3 + var(--cell-gap) * 2);
+    }
+
+    .cell {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cell:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .cell.x::before, .cell.x::after {
+      content: '';
+      position: absolute;
+      width: 70%;
+      height: 4px;
+      background-color: var(--accent);
+      border-radius: 2px;
+    }
+
+    .cell.x::before {
+      transform: rotate(45deg);
+    }
+
+    .cell.x::after {
+      transform: rotate(-45deg);
+    }
+
+    .cell.o::before {
+      content: '';
+      position: absolute;
+      width: 60%;
+      height: 60%;
+      border: 4px solid #ff2e80;
+      border-radius: 50%;
+    }
+
+    .status {
+      margin: 20px 0;
+      padding: 15px;
+      background: var(--bg-secondary);
+      border-radius: var(--border-radius);
+      font-size: 1.2rem;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    button {
+      background: var(--bg-secondary);
+      border: none;
+      color: var(--text-primary);
+      padding: 12px 20px;
+      font-size: 1rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--bg-secondary);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .pilih-simbol, .pilih-level {
+      background: var(--bg-secondary);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .pilih-simbol p, .pilih-level p {
+      margin-bottom: 15px;
+    }
+
+    .symbol-options, .level-options {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .symbol-btn {
+      width: 60px;
+      height: 60px;
+      font-size: 1.8rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .level-btn {
+      padding: 10px 15px;
+    }
+
+    .level-btn.easy {
+      background-color: var(--easy-color);
+    }
+
+    .level-btn.medium {
+      background-color: var(--medium-color);
+    }
+
+    .level-btn.hard {
+      background-color: var(--hard-color);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      margin-top: 40px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* Modal konfirmasi */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: var(--bg-secondary);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      text-align: center;
+      max-width: 350px;
+      width: 90%;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .modal-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-btn.confirm {
+      background: var(--reset-color);
+      color: white;
+    }
+
+    .modal-btn.cancel {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Responsiveness */
+    @media (max-width: 500px) {
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .cell {
+        font-size: 2rem;
+      }
+      
+      button {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+      }
+
+      .score-value {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <div class="container">
+    <header>
+      <h1>TIC TAC TOE</h1>
+    </header>
+
+    <div class="score-board">
+      <div class="score">
+        <div class="score-value" id="scoreX">0</div>
+        <div class="score-label">Pemain X</div>
+      </div>
+      <div class="score">
+        <div class="score-value" id="scoreTie">0</div>
+        <div class="score-label">Seri</div>
+      </div>
+      <div class="score">
+        <div class="score-value" id="scoreO">0</div>
+        <div class="score-label">Pemain O</div>
+      </div>
+      <button class="reset-score-btn" id="resetScoreBtn" title="Hapus Skor">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+
+    <div class="board" id="papan"></div>
+
+    <div class="status" id="status">Giliran: X</div>
+
+    <div class="controls">
+      <button onclick="tampilkanPilihanLevel()">
+        <i class="fas fa-robot"></i> Lawan Bot
+      </button>
+      <button onclick="aturModePermainan('2p')">
+        <i class="fas fa-users"></i> 2 Pemain
+      </button>
+      <button onclick="resetPermainan()">
+        <i class="fas fa-redo"></i> Reset
+      </button>
+    </div>
+
+    <div id="pilihLevel" class="pilih-level hidden">
+      <p>Pilih tingkat kesulitan bot:</p>
+      <div class="level-options">
+        <button class="level-btn easy" onclick="aturLevelBot('mudah')">
+          <i class="fas fa-baby"></i> Mudah
+        </button>
+        <button class="level-btn medium" onclick="aturLevelBot('sedang')">
+          <i class="fas fa-user"></i> Sedang
+        </button>
+        <button class="level-btn hard" onclick="aturLevelBot('sulit')">
+          <i class="fas fa-robot"></i> Sulit
+        </button>
+      </div>
+    </div>
+
+    <div id="pilihSimbol" class="pilih-simbol hidden">
+      <p>Pilih simbol kamu:</p>
+      <div class="symbol-options">
+        <button class="symbol-btn" onclick="aturSimbol('X')">X</button>
+        <button class="symbol-btn" onclick="aturSimbol('O')">O</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Skor -->
+  <div class="modal" id="confirmModal">
+    <div class="modal-content">
+      <h3>Hapus Semua Skor?</h3>
+      <p>Apakah Anda yakin ingin menghapus semua skor? Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="modal-buttons">
+        <button class="modal-btn confirm" onclick="hapusSkor()">Ya, Hapus</button>
+        <button class="modal-btn cancel" onclick="sembunyikanModal()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    by: hanzz code | Website Design
+  </footer>
+
+  <script>
+    let papan = Array(9).fill('');
+    let giliran = 'X';
+    let simbolPemain = 'X';
+    let simbolBot = 'O';
+    let vsBot = true;
+    let selesai = false;
+    let scoreX = 0;
+    let scoreO = 0;
+    let scoreTie = 0;
+    let levelBot = 'sedang'; // Default: sedang
+
+    // Element references
+    const statusEl = document.getElementById('status');
+    const scoreXEl = document.getElementById('scoreX');
+    const scoreOEl = document.getElementById('scoreO');
+    const scoreTieEl = document.getElementById('scoreTie');
+    const themeToggleEl = document.getElementById('themeToggle');
+    const resetScoreBtn = document.getElementById('resetScoreBtn');
+    const confirmModal = document.getElementById('confirmModal');
+
+    // Theme toggle functionality
+    themeToggleEl.addEventListener('click', () => {
+      document.body.classList.toggle('light-theme');
+      if (document.body.classList.contains('light-theme')) {
+        themeToggleEl.innerHTML = '<i class="fas fa-sun"></i>';
+      } else {
+        themeToggleEl.innerHTML = '<i class="fas fa-moon"></i>';
+      }
+    });
+
+    // Tampilkan modal konfirmasi hapus skor
+    resetScoreBtn.addEventListener('click', () => {
+      tampilkanModal();
+    });
+
+    function tampilkanModal() {
+      confirmModal.classList.add('show');
+    }
+
+    function sembunyikanModal() {
+      confirmModal.classList.remove('show');
+    }
+
+    function hapusSkor() {
+      scoreX = 0;
+      scoreO = 0;
+      scoreTie = 0;
+      scoreXEl.textContent = scoreX;
+      scoreOEl.textContent = scoreO;
+      scoreTieEl.textContent = scoreTie;
+      sembunyikanModal();
+      
+      // Tampilkan pesan konfirmasi
+      statusEl.textContent = "Skor telah dihapus!";
+      setTimeout(() => {
+        statusEl.textContent = `Giliran: ${giliran}`;
+      }, 1500);
+    }
+
+    function tampilkanPilihanLevel() {
+      vsBot = true;
+      document.getElementById('pilihLevel').classList.remove('hidden');
+      document.getElementById('pilihSimbol').classList.add('hidden');
+    }
+
+    function aturLevelBot(level) {
+      levelBot = level;
+      document.getElementById('pilihLevel').classList.add('hidden');
+      document.getElementById('pilihSimbol').classList.remove('hidden');
+    }
+
+    function tampilkanPilihanSimbol() {
+      vsBot = true;
+      document.getElementById('pilihSimbol').classList.remove('hidden');
+    }
+
+    function aturSimbol(simbol) {
+      simbolPemain = simbol;
+      simbolBot = simbol === 'X' ? 'O' : 'X';
+      giliran = 'X';
+      selesai = false;
+      papan.fill('');
+      statusEl.textContent = 'Giliran: X';
+      document.getElementById('pilihSimbol').classList.add('hidden');
+      tampilkanPapan();
+
+      if (vsBot && simbolPemain !== 'X') {
+        setTimeout(giliranBot, 500);
+      }
+    }
+
+    function aturModePermainan(mode) {
+      vsBot = mode === 'bot';
+      simbolPemain = 'X';
+      simbolBot = 'O';
+      giliran = 'X';
+      papan.fill('');
+      selesai = false;
+      statusEl.textContent = 'Giliran: X';
+      document.getElementById('pilihSimbol').classList.add('hidden');
+      document.getElementById('pilihLevel').classList.add('hidden');
+      tampilkanPapan();
+    }
+
+    function resetPermainan() {
+      papan.fill('');
+      selesai = false;
+      giliran = 'X';
+      statusEl.textContent = 'Giliran: X';
+      tampilkanPapan();
+
+      if (vsBot && simbolPemain !== 'X') {
+        setTimeout(giliranBot, 500);
+      }
+    }
+
+    function tampilkanPapan() {
+      const elemenPapan = document.getElementById('papan');
+      elemenPapan.innerHTML = '';
+      
+      papan.forEach((isi, i) => {
+        const kotak = document.createElement('div');
+        kotak.className = 'cell';
+        
+        if (isi === 'X') {
+          kotak.classList.add('x');
+        } else if (isi === 'O') {
+          kotak.classList.add('o');
+        } else {
+          kotak.textContent = isi;
+        }
+        
+        kotak.onclick = () => langkah(i);
+        elemenPapan.appendChild(kotak);
+      });
+    }
+
+    function langkah(index) {
+      if (selesai || papan[index]) return;
+
+      if (vsBot) {
+        if (giliran !== simbolPemain) return;
+        papan[index] = simbolPemain;
+      } else {
+        papan[index] = giliran;
+      }
+
+      tampilkanPapan();
+
+      let simbolCek = vsBot ? simbolPemain : giliran;
+      if (cekMenang(simbolCek)) {
+        statusEl.textContent = `${simbolCek} Menang!`;
+        updateScore(simbolCek);
+        selesai = true;
+        return;
+      }
+
+      if (!papan.includes('')) {
+        statusEl.textContent = "Seri!";
+        updateScore('tie');
+        selesai = true;
+        return;
+      }
+
+      giliran = giliran === 'X' ? 'O' : 'X';
+      statusEl.textContent = `Giliran: ${giliran}`;
+
+      if (vsBot && giliran === simbolBot) {
+        setTimeout(giliranBot, 500);
+      }
+    }
+
+    function giliranBot() {
+      if (selesai) return;
+      
+      let pilih;
+      
+      switch(levelBot) {
+        case 'mudah':
+          pilih = botMudah();
+          break;
+        case 'sedang':
+          pilih = botSedang();
+          break;
+        case 'sulit':
+          pilih = botSulit();
+          break;
+        default:
+          pilih = botSedang();
+      }
+      
+      papan[pilih] = simbolBot;
+      tampilkanPapan();
+
+      if (cekMenang(simbolBot)) {
+        statusEl.textContent = `${simbolBot} (Bot) Menang!`;
+        updateScore(simbolBot);
+        selesai = true;
+        return;
+      }
+
+      if (!papan.includes('')) {
+        statusEl.textContent = "Seri!";
+        updateScore('tie');
+        selesai = true;
+        return;
+      }
+
+      giliran = simbolPemain;
+      statusEl.textContent = `Giliran: ${giliran}`;
+    }
+
+    // Bot mudah: memilih secara acak
+    function botMudah() {
+      let kosong = papan.map((v, i) => v === '' ? i : null).filter(i => i !== null);
+      return kosong[Math.floor(Math.random() * kosong.length)];
+    }
+
+    // Bot sedang: mencoba menang atau menghalangi
+    function botSedang() {
+      // 1. Coba cari langkah untuk menang
+      for (let i = 0; i < 9; i++) {
+        if (papan[i] === '') {
+          papan[i] = simbolBot;
+          if (cekMenang(simbolBot)) {
+            papan[i] = ''; // reset dulu
+            return i;
+          }
+          papan[i] = ''; // reset
+        }
+      }
+      
+      // 2. Coba halangi pemain jika bisa menang
+      for (let i = 0; i < 9; i++) {
+        if (papan[i] === '') {
+          papan[i] = simbolPemain;
+          if (cekMenang(simbolPemain)) {
+            papan[i] = ''; // reset dulu
+            return i;
+          }
+          papan[i] = ''; // reset
+        }
+      }
+      
+      // 3. Jika tidak ada, pilih secara acak
+      return botMudah();
+    }
+
+    // Bot sulit: menggunakan algoritma minimax
+    function botSulit() {
+      return minimax(simbolBot).index;
+    }
+
+    function minimax(pemain) {
+      // Base cases
+      if (cekMenang(simbolBot)) return {score: 10};
+      if (cekMenang(simbolPemain)) return {score: -10};
+      
+      let kotakKosong = [];
+      for (let i = 0; i < 9; i++) {
+        if (papan[i] === '') kotakKosong.push(i);
+      }
+      
+      if (kotakKosong.length === 0) return {score: 0};
+      
+      let moves = [];
+      
+      for (let i = 0; i < kotakKosong.length; i++) {
+        let move = {};
+        move.index = kotakKosong[i];
+        
+        papan[kotakKosong[i]] = pemain;
+        
+        if (pemain === simbolBot) {
+          let result = minimax(simbolPemain);
+          move.score = result.score;
+        } else {
+          let result = minimax(simbolBot);
+          move.score = result.score;
+        }
+        
+        papan[kotakKosong[i]] = '';
+        moves.push(move);
+      }
+      
+      let bestMove;
+      if (pemain === simbolBot) {
+        let bestScore = -10000;
+        for (let i = 0; i < moves.length; i++) {
+          if (moves[i].score > bestScore) {
+            bestScore = moves[i].score;
+            bestMove = i;
+          }
+        }
+      } else {
+        let bestScore = 10000;
+        for (let i = 0; i < moves.length; i++) {
+          if (moves[i].score < bestScore) {
+            bestScore = moves[i].score;
+            bestMove = i;
+          }
+        }
+      }
+      
+      return moves[bestMove];
+    }
+
+    function cekMenang(pemain) {
+      const menang = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+      ];
+      return menang.some(komb => komb.every(i => papan[i] === pemain));
+    }
+
+    function updateScore(winner) {
+      if (winner === 'X') {
+        scoreX++;
+        scoreXEl.textContent = scoreX;
+      } else if (winner === 'O') {
+        scoreO++;
+        scoreOEl.textContent = scoreO;
+      } else {
+        scoreTie++;
+        scoreTieEl.textContent = scoreTie;
+      }
+    }
+
+    window.onload = function() {
+      tampilkanPapan();
+      scoreXEl.textContent = scoreX;
+      scoreOEl.textContent = scoreO;
+      scoreTieEl.textContent = scoreTie;
+    };
+  </script>
+</body>
+</html>
